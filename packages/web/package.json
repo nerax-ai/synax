@@ -1,0 +1,33 @@
+{
+  "name": "@synax-ai/web",
+  "version": "0.2.0",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "import": "./dist/index.mjs"
+    },
+    "./main": {
+      "types": "./dist/main.d.ts",
+      "require": "./dist/main.js",
+      "import": "./dist/main.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist tsconfig.tsbuildinfo && tsc && bun run build:dashboard",
+    "build:dashboard": "bun build ./src/main.ts --target browser --minify --outfile dist/dashboard.js && cp src/index.html dist/index.html && cp src/styles.css dist/styles.css",
+    "dev": "bun --hot --serve ./src/index.html",
+    "lint": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@synax-ai/sdk": "workspace:*"
+  }
+}

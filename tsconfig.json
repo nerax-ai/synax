@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["bun-types"],
+    "paths": {
+      "@synax-ai/sdk": ["./packages/sdk/src/index.ts"],
+      "@synax-ai/core": ["./packages/core/src/index.ts"],
+      "@synax-ai/server": ["./packages/server/src/index.ts"],
+      "@synax-ai/web": ["./packages/web/src/index.ts"],
+      "synax-ai": ["./packages/cli/src/index.ts"]
+    }
+  },
+  "files": [],
+  "references": [
+    { "path": "./packages/sdk" },
+    { "path": "./packages/core" },
+    { "path": "./packages/web" },
+    { "path": "./packages/server" },
+    { "path": "./packages/cli" }
+  ]
+}

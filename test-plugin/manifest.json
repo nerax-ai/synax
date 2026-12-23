@@ -1,0 +1,22 @@
+{
+  "manifestVersion": 1,
+  "id": "@example/test-schema-plugin",
+  "name": "Test Schema Plugin",
+  "version": "1.0.0",
+  "runtime": { "main": "index.js" },
+  "contributes": {
+    "provider": {
+      "id": "test-provider",
+      "displayName": "Test Provider",
+      "executable": true,
+      "schema": {
+        "fields": [
+          { "name": "apiKey", "type": "string", "description": "API key", "required": true, "secret": true },
+          { "name": "baseURL", "type": "string", "default": "https://api.example.com" },
+          { "name": "timeout", "type": "number", "default": 30000 },
+          { "name": "debug", "type": "boolean", "default": false }
+        ]
+      }
+    }
+  }
+}

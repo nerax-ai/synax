@@ -1,0 +1,30 @@
+{
+  "name": "@synax-ai/core",
+  "version": "0.2.0",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist tsconfig.tsbuildinfo && tsc",
+    "dev": "tsc --watch",
+    "lint": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@nerax-ai/logger": "^0.2.0",
+    "@nerax-ai/plugin": "^0.2.0",
+    "@synax-ai/sdk": "workspace:*",
+    "zod": "^4.3.6"
+  }
+}

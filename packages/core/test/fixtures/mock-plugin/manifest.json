@@ -1,0 +1,20 @@
+{
+  "manifestVersion": 1,
+  "id": "@test/mock-plugin",
+  "name": "Mock Plugin",
+  "version": "1.0.0",
+  "runtime": { "main": "index.ts" },
+  "contributes": {
+    "provider": {
+      "id": "mock-provider",
+      "displayName": "Mock Provider",
+      "executable": true,
+      "schema": { "fields": [{ "name": "region", "type": "string", "default": "test" }] }
+    },
+    "dispatcher": {
+      "id": "mock-dispatcher",
+      "displayName": "Mock Dispatcher",
+      "executable": true
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "@synax-ai/cli",
+  "version": "0.2.0",
+  "license": "MIT",
+  "bin": {
+    "synax": "./dist/index.mjs"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^8.3.0",
+    "@nerax-ai/logger": "^0.2.0",
+    "@nerax-ai/plugin": "^0.2.0",
+    "@nerax-ai/storage": "^0.2.0",
+    "@synax-ai/core": "workspace:*",
+    "@synax-ai/sdk": "workspace:*",
+    "@synax-ai/server": "workspace:*",
+    "commander": "^12.1.0",
+    "inquirer": "^10.2.2"
+  }
+}

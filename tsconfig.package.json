@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "noEmit": true,
+    "paths": {
+      "@synax-ai/sdk": ["./packages/sdk/src/index.ts"],
+      "@synax-ai/core": ["./packages/core/src/index.ts"],
+      "@synax-ai/server": ["./packages/server/src/index.ts"],
+      "@synax-ai/web": ["./packages/web/src/index.ts"],
+      "synax-ai": ["./packages/cli/src/index.ts"]
+    }
+  },
+  "files": [],
+  "references": [],
+  "include": ["packages/*/src/**/*.ts", "packages/*/src/**/*.tsx"],
+  "exclude": ["**/dist/**", "**/node_modules/**"]
+}
