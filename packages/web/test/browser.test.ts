@@ -14,7 +14,7 @@ beforeAll(async () => {
   script = await bundle.outputs[0].text();
   const { chromium } = await import(playwrightPath);
   browser = await chromium.launch({ channel: 'chrome', headless: true });
-});
+}, 35_000); // Allow Playwright's 30s Chrome startup deadline on cold runners.
 afterAll(async () => {
   await browser?.close();
 });
