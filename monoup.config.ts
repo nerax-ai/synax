@@ -5,7 +5,7 @@ const workspaceRoot = process.cwd();
 
 export default defineConfig({
   monorepo: true,
-  sourcemap: true,
+  sourcemap: false,
   build: {
     main: false,
     typescript: {

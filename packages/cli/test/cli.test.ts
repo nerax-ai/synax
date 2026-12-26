@@ -113,9 +113,34 @@ describe('runCli', () => {
 
     expect(result.longRunning).toBe(true);
     expect(result.close).toBeDefined();
-    await result.close?.();
+    await Promise.all([result.close?.(), result.close?.()]);
     expect(closes).toBe(1);
-    await runtime.close();
+    expect(runtime.isClosed()).toBe(true);
+    expect(getGlobalLoggerRuntime()).toBeUndefined();
+  });
+
+  test('rejects a malformed port before taking the registry lease', async () => {
+    const { runtime } = memoryRuntime();
+    const restore = withEnv('PORT', undefined);
+    try {
+      await expect(runCli(['bun', 'synax', 'start', '--port', '3000oops'], runtime)).rejects.toThrow('Invalid Synax port');
+      expect(runtime.isClosed()).toBe(true);
+    } finally {
+      restore();
+    }
+  });
+
+  test('closes the owned logger even when server shutdown fails', async () => {
+    const { runtime } = memoryRuntime();
+    const result = await runCli(['bun', 'synax', 'start'], runtime, (context) =>
+      createCliProgram({
+        ...context,
+        startServer: async () => ({ close: async () => { throw new Error('shutdown failed'); } }),
+      }),
+    );
+    await expect(result.close!()).rejects.toThrow('shutdown failed');
+    expect(runtime.isClosed()).toBe(true);
+    expect(getGlobalLoggerRuntime()).toBeUndefined();
   });
 
   test('logs failures, closes the logger runtime, and clears the global runtime', async () => {

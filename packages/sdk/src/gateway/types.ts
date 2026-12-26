@@ -143,11 +143,22 @@ export interface GatewayRejection {
   metadata?: Record<string, unknown>;
 }
 
+// A plugin snapshot has its own SDK copy. Do not infer policy rejections
+// from an upstream error's name, status code or other wire fields.
+const rejectionBrand = Symbol.for('@synax-ai/sdk/GatewayRejectionError/v1');
+
 export class GatewayRejectionError extends Error {
+  static [Symbol.hasInstance](value: unknown): boolean {
+    if (super[Symbol.hasInstance](value)) return true;
+    return this === GatewayRejectionError && value instanceof Error &&
+      Object.getOwnPropertyDescriptor(value, rejectionBrand)?.value === true;
+  }
+
   readonly name = 'GatewayRejectionError';
 
   constructor(public readonly rejection: GatewayRejection) {
     super(rejection.reason);
+    Object.defineProperty(this, rejectionBrand, { value: true });
   }
 }
 

@@ -1,5 +1,11 @@
 {
   "name": "@synax-ai/web",
+  "description": "Optional operations dashboard and management API client for Synax.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nerax-ai/synax.git",
+    "directory": "packages/web"
+  },
   "version": "0.2.0",
   "license": "MIT",
   "main": "./dist/index.js",

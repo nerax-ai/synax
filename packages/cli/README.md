@@ -4,18 +4,25 @@ Command-line interface for the Synax language gateway. Language messages may car
 
 ## Install
 
+Install Bun 1.3.14 or newer and make sure `bun` is on your PATH. npm installs the CLI; the executable runs on Bun, not Node.js.
+
 ```bash
+bun --version  # 1.3.14 or newer, on PATH
 npm install -g @synax-ai/cli
 ```
 
 ## Usage
 
 ```bash
-synax start
 synax --version
+synax start
 ```
 
 The server starts on port 3000 and binds to `127.0.0.1` by default. `synax --version` reports the `@synax-ai/cli` package version.
+
+In another terminal, run `synax status --server http://127.0.0.1:3000` or request `GET /health`. Stop the server with Ctrl+C.
+
+A fresh installation starts the gateway without models or credentials. Configure plugins, a provider, a model group and an endpoint before sending model requests. The optional `@synax-ai/web` dashboard is served separately; the CLI does not mount a page at `/`.
 
 ## Commands
 
@@ -40,13 +47,14 @@ The CLI starts with `FileConfigStore.forApp('synax')`; its configuration file is
 ```json
 {
   "appName": "my-app",
-  "plugins": ["my-npm-plugin", "file:/path/to/local-plugin"],
+  "plugins": ["@synax-ai/provider-openai-chat@0.2.0", "@synax-ai/endpoint-openai@0.2.0"],
   "providers": [{ "id": "openai", "use": "@synax-ai/provider-openai-chat/openai-chat", "options": { "apiKey": { "backend": "env", "name": "SYNAX_OPENAI_API_KEY", "revision": "deployment-v1" }, "baseURL": "https://api.openai.com/v1" } }],
   "groups": [{ "id": "default", "members": [{ "provider": "openai", "model": "gpt-4" }] }],
-  "endpoints": [{ "use": "@synax-ai/endpoint-openai/openai", "basePath": "/v1" }],
-  "api": [{ "use": "@example/models-api/main" }]
+  "endpoints": [{ "use": "@synax-ai/endpoint-openai/openai", "basePath": "/" }]
 }
 ```
+
+Use exact versions for npm plugin sources. The OpenAI endpoint already owns `/v1` paths: mount at `/` for `/v1/chat/completions`, or at `/openai` for `/openai/v1/chat/completions`.
 
 ## Environment Variables
 

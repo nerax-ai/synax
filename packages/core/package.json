@@ -1,5 +1,11 @@
 {
   "name": "@synax-ai/core",
+  "description": "Embeddable model gateway with provider dispatch and model groups.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nerax-ai/synax.git",
+    "directory": "packages/core"
+  },
   "version": "0.2.0",
   "license": "MIT",
   "main": "./dist/index.js",

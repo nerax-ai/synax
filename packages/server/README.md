@@ -26,41 +26,32 @@ Bun.serve({
 
 The config store returns a `ServerConfig`:
 
-```ts
+```json
 {
-  appName: 'my-app',
-  plugins: ['file:/path/to/plugin'],
-  providers: [{
-    id: 'openai',
-    use: '@synax-ai/provider-openai-chat/openai-chat',
-    options: {
-      apiKey: { backend: 'env', name: 'SYNAX_OPENAI_API_KEY', revision: 'deployment-v1' },
-      baseURL: 'https://api.openai.com/v1',
-    },
+  "appName": "my-app",
+  "plugins": ["@synax-ai/provider-openai-chat@0.2.0", "@synax-ai/endpoint-openai@0.2.0"],
+  "providers": [{
+    "id": "openai",
+    "use": "@synax-ai/provider-openai-chat/openai-chat",
+    "options": {
+      "apiKey": { "backend": "env", "name": "SYNAX_OPENAI_API_KEY", "revision": "deployment-v1" },
+      "baseURL": "https://api.openai.com/v1"
+    }
   }],
-  groups: [
-    {
-      id: 'chat',
-      members: [{ id: 'fast', provider: 'openai', model: 'gpt-4o' }],
-    },
-  ],
-  endpoints: [{ use: '@synax-ai/endpoint-openai/openai', basePath: '/v1' }],
-  api: [],
-  caller: {
-    trustHeaders: true,
-    authenticatedHeader: 'x-synax-authenticated-caller',
-    hostAssertedHeader: 'x-synax-caller-id',
+  "groups": [{ "id": "chat", "members": [{ "id": "fast", "provider": "openai", "model": "gpt-4o" }] }],
+  "endpoints": [{ "use": "@synax-ai/endpoint-openai/openai", "basePath": "/" }],
+  "api": [],
+  "caller": {
+    "trustHeaders": true,
+    "authenticatedHeader": "x-synax-authenticated-caller",
+    "hostAssertedHeader": "x-synax-caller-id"
   },
-  authorization: {
-    groups: {
-      chat: { callerIds: ['alice'] },
-    },
-  },
-  startup: {
-    timeoutMs: 10000,
-  },
+  "authorization": { "groups": { "chat": { "callerIds": ["alice"] } } },
+  "startup": { "timeoutMs": 10000 }
 }
 ```
+
+This example assumes an authenticated proxy that strips untrusted caller headers and sets the identity. Do not enable header trust on a directly exposed service. The OpenAI endpoint already owns `/v1`; mount it at `/` for `/v1/models` and `/v1/chat/completions`. Keep the upstream provider URL separate.
 
 Install and enable the referenced plugins before using their contributions. Supply `SYNAX_OPENAI_API_KEY` to the Server process through a protected deployment secret mechanism. Hosted Provider configuration requires a `SecretRef`, not a plaintext key, and an explicit `baseURL`; see [Server API](API.md#post-apiproviders). The environment reference's revision is a deployment label, not an automatically versioned secret store. Do not commit credentials.
 

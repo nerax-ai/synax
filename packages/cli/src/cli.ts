@@ -1,5 +1,3 @@
-#!/usr/bin/env node
-import { pathToFileURL } from 'url';
 import { Command } from 'commander';
 import {
   createLoggerRuntime,
@@ -74,7 +72,23 @@ export async function runCli(
     if (!longRunning) {
       await closeOwnedRuntime();
     }
-    return { longRunning, close: longRunningHandle?.close };
+    if (!longRunningHandle) return { longRunning };
+    const handle = longRunningHandle;
+    let closing: Promise<void> | undefined;
+    const close = () => {
+      process.removeListener('SIGINT', onSignal);
+      process.removeListener('SIGTERM', onSignal);
+      return (closing ??= Promise.resolve().then(() => handle.close()).finally(closeOwnedRuntime));
+    };
+    function onSignal() {
+      void close().catch((error) => {
+        console.error(error);
+        process.exitCode = 1;
+      });
+    }
+    process.once('SIGINT', onSignal);
+    process.once('SIGTERM', onSignal);
+    return { longRunning, close };
   } catch (error) {
     try {
       runtime.getLogger('synax').error('Synax CLI failed:', error);
@@ -84,12 +98,4 @@ export async function runCli(
     } catch {}
     throw error;
   }
-}
-
-const isDirectEntry = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (isDirectEntry) {
-  void runCli().catch((error) => {
-    console.error(error);
-    process.exitCode = 1;
-  });
 }

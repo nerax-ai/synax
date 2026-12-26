@@ -1,3 +1,4 @@
+import { getLogger } from '@nerax-ai/logger';
 import { Command } from 'commander';
 
 export interface StartCommandContext {
@@ -22,51 +23,40 @@ export function registerStartCommand(program: Command, context: StartCommandCont
 }
 
 async function startServer(): Promise<AsyncCloseHandle> {
-  const [{ createServer, FileConfigStore }, { createLogger }] = await Promise.all([
-    import('@synax-ai/server'),
-    import('@nerax-ai/logger'),
-  ]);
-  const log = createLogger({
-    appName: 'synax',
-    console: false,
-    files: [{ filename: 'synax-%DATE%.log', level: 'debug' }],
-  });
+  if (typeof Bun === 'undefined') throw new Error('Synax start requires Bun 1.3.14 or newer');
+  const { createServer, FileConfigStore } = await import('@synax-ai/server');
+  const log = getLogger('synax');
   const configStore = FileConfigStore.forApp('synax');
-  const port = parseInt(process.env.PORT || '3000', 10);
+  const rawPort = process.env.PORT ?? '3000';
+  const port = Number(rawPort);
+  if (!/^\d+$/.test(rawPort) || port > 65535) throw new Error('Invalid Synax port');
   const hostname = process.env.HOST ?? '127.0.0.1';
+  const host = await createServer({ configStore, logger: log });
+  let server: Bun.Server<undefined> | undefined;
+  const close = async () => {
+    try {
+      await server?.stop(true);
+    } finally {
+      await host.close();
+    }
+  };
   try {
-    const host = await createServer({ configStore, logger: log });
-    const server = Bun.serve({
+    server = Bun.serve({
       hostname,
       port,
       fetch: (request, bunServer) => host.app.fetch(request, { remoteAddress: bunServer.requestIP(request)?.address }),
       idleTimeout: 60,
     });
-    log.info(`Synax server running on http://${hostname}:${port}`);
+    log.info(`Synax server running on ${server.url.origin}`);
     log.info(`Config: ${configStore.path}`);
-    let closed = false;
-    const close = async () => {
-      if (closed) return;
-      closed = true;
-      process.removeListener('SIGINT', onSignal);
-      process.removeListener('SIGTERM', onSignal);
-      server.stop(true);
-      const results = await Promise.allSettled([host.close(), log.close()]);
-      const failures = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
-      if (failures.length) throw new AggregateError(failures.map((failure) => failure.reason), 'Synax shutdown failed');
-    };
-    const onSignal = () => {
-      void close().catch((error) => {
-        console.error(error);
-        process.exitCode = 1;
-      });
-    };
-    process.once('SIGINT', onSignal);
-    process.once('SIGTERM', onSignal);
     return { close };
   } catch (error) {
-    log.error('Failed to start server:', error);
-    void log.close();
+    // The host already owns the registry writer lease even if the port is busy.
+    try {
+      await close();
+    } catch (cleanupError) {
+      throw new AggregateError([error, cleanupError], 'Synax startup and cleanup failed', { cause: error });
+    }
     throw error;
   }
 }

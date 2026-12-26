@@ -1,5 +1,11 @@
 {
   "name": "@synax-ai/sdk",
+  "description": "Shared language, provider and endpoint contracts for Synax integrations.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nerax-ai/synax.git",
+    "directory": "packages/sdk"
+  },
   "version": "0.2.0",
   "license": "MIT",
   "main": "./dist/index.js",

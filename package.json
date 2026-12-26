@@ -7,7 +7,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "bun run lint && tsc -b --force --emitDeclarationOnly --pretty false && monoup build",
+    "build": "bun run lint && monoup clean && tsc -b --force --emitDeclarationOnly --pretty false && monoup build && cp packages/cli/bin.mjs packages/cli/dist/bin.mjs && bun run --cwd packages/web build:dashboard",
     "dev": "bun run --filter '*' dev",
     "lint": "tsc -p tsconfig.package.json --noEmit --pretty false",
     "clean": "monoup clean",

@@ -1,5 +1,11 @@
 {
   "name": "@synax-ai/server",
+  "description": "HTTP server and management APIs for a Synax gateway.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nerax-ai/synax.git",
+    "directory": "packages/server"
+  },
   "version": "0.2.0",
   "license": "MIT",
   "main": "./dist/index.js",

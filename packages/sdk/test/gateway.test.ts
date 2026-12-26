@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  GatewayRejectionError,
   ProviderExecutionError,
   gatewayRejectionRetryable,
   gatewayRejectionStatusCode,
@@ -24,6 +25,17 @@ import type {
 } from '../src';
 
 describe('gateway SDK contracts', () => {
+  test('isolated SDK copies recognize gateway rejections, not lookalike errors', async () => {
+    const copy = await import('../src/gateway/types.ts?isolated=' + crypto.randomUUID());
+    expect(copy.GatewayRejectionError).not.toBe(GatewayRejectionError);
+    const rejection = { kind: 'throttle', reason: 'busy', retryAfterMs: 1200 } as const;
+    expect(new GatewayRejectionError(rejection)).toBeInstanceOf(copy.GatewayRejectionError);
+    expect(new copy.GatewayRejectionError(rejection)).toBeInstanceOf(GatewayRejectionError);
+    expect(Object.assign(new Error(), { name: 'GatewayRejectionError', rejection })).not.toBeInstanceOf(GatewayRejectionError);
+    class Subclass extends GatewayRejectionError {}
+    expect(new GatewayRejectionError(rejection)).not.toBeInstanceOf(Subclass);
+  });
+
   test('exports group member identity and gateway catalog types', () => {
     const group: GroupConfig = {
       id: 'coding',

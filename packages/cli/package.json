@@ -1,9 +1,16 @@
 {
   "name": "@synax-ai/cli",
+  "description": "Manage and run a Synax model gateway from the command line.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nerax-ai/synax.git",
+    "directory": "packages/cli"
+  },
   "version": "0.2.0",
   "license": "MIT",
+  "engines": { "bun": ">=1.3.14" },
   "bin": {
-    "synax": "./dist/index.mjs"
+    "synax": "./dist/bin.mjs"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
